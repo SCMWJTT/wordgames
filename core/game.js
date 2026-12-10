@@ -49,6 +49,7 @@
       '<h4>Sound and movement</h4><label class="ck"><input type="checkbox" id="sSfx"> Sound effects</label>' +
       '<label class="ck"><input type="checkbox" id="sMus"> Background music (when the theme has it)</label>' +
       '<label class="ck"><input type="checkbox" id="sMot"> Moving decorations (particles, centre piece, celebrations)</label>' +
+      '<label class="ck"><input type="checkbox" id="sMotOutside"> Ambient particles outside board only</label>' +
       '<h4>Game</h4><label>Who plays first<select id="sFirst"><option value="random">Random</option><option value="me">Me</option><option value="computer">Computer</option><option value="alternate">Take turns each game</option></select></label>' +
       '<label>Computer level<select id="sLevel"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>' +
       '<label class="ck"><input type="checkbox" id="sRare"> Computer avoids rare and obscene words</label>' +
@@ -449,7 +450,7 @@
     const sp = TH.spr && TH.spr.particle; parts = [];
     if (!sp || !S.motion) return;
     const up = TH.id === 'ocean';
-    for (let i = 0; i < 14; i++) parts.push({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, z: 16 + Math.random() * 18, v: (10 + Math.random() * 18) * (up ? -1 : 1), w: Math.random() * 6.28, f: Math.random() * sp.n, a: .45 + Math.random() * .4 });
+    for (let i = 0; i < (TH.fx.particleCount || 14); i++) parts.push({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, z: 16 + Math.random() * 18, v: (TH.fx.particleSpeed ? TH.fx.particleSpeed * (.6 + Math.random()) : 10 + Math.random() * 18) * (up ? -1 : 1), w: Math.random() * 6.28, f: Math.random() * sp.n, a: TH.fx.particleOpacity || (.45 + Math.random() * .4) });
     pLast = 0; pRun = requestAnimationFrame(pTick);
   }
   function pTick(ts) {
@@ -461,6 +462,7 @@
     parts.forEach(p => {
       p.y += p.v * dt; p.w += dt * .8; p.f = (p.f + dt * 6) % sp.n; const x = p.x + Math.sin(p.w) * 14;
       if (p.y > innerHeight + 40) p.y = -40; else if (p.y < -40) p.y = innerHeight + 40;
+      if (S.motionOutside !== false) { const b = cv.getBoundingClientRect(); if (x + p.z/2 > b.left && x - p.z/2 < b.right && p.y + p.z/2 > b.top && p.y - p.z/2 < b.bottom) return; }
       bx.globalAlpha = p.a; bx.drawImage(sp.img, (p.f | 0) * sp.w, 0, sp.w, sp.w, x - p.z / 2, p.y - p.z / 2, p.z, p.z);
     });
     bx.globalAlpha = 1; pRun = requestAnimationFrame(pTick);
@@ -609,7 +611,7 @@
       if (k === 'st' && TH.bt && TH.bt.centreInPicture) continue;   // the picture's centre artwork is the centre square
       if (TH.bt) paintedSquare(x, y, s, p[k]); else { ctx.fillStyle = p[k]; rr(x + 1.5, y + 1.5, s - 2, s - 2, Math.min(4, s * .12)); ctx.fill(); }
       if (k === 'st' && TH.orn) continue;
-      const im = tinted(k), oy = TH.bt ? s * .035 : 0;
+      const im = TH.fx.fullColorPremium && S.sym === 'theme' && k !== 'st' ? TH.img[k] : tinted(k), oy = TH.bt ? s * .035 : 0;
       if (im) ctx.drawImage(im, cx - isz / 2, cy - isz / 2 - oy, isz, isz);
       else {   // no icon file: simple built-in shapes
         const q = s * .16; ctx.fillStyle = p.premiumInk[k] || '#fff'; ctx.beginPath();
@@ -1052,7 +1054,7 @@
     close('menu');
     $('sTheme').value = S.theme; $('sMode').value = S.mode; $('sFirst').value = S.first; $('sLevel').value = S.level; $('sZoom').value = S.zoom;
     $('sRare').checked = S.noRare; $('hBal').checked = S.hBal; $('hDup').checked = S.hDup; $('hHard').checked = S.hHard; $('sBagOn').checked = S.showBag; $('sScr').checked = S.scratch; $('sHap').checked = S.hap;
-    $('sLsz').value = S.lsz; $('sPsz').value = S.psz; $('sSym').value = S.sym; $('sSfx').checked = S.sfx; $('sMus').checked = S.music; $('sMot').checked = S.motion;
+    $('sLsz').value = S.lsz; $('sPsz').value = S.psz; $('sSym').value = S.sym; $('sSfx').checked = S.sfx; $('sMus').checked = S.music; $('sMot').checked = S.motion; $('sMotOutside').checked = S.motionOutside !== false;
     $('sPstr').value = Math.round(pStr() * 100); $('vPstr').textContent = Math.round(pStr() * 100) + '%'; $('lPstr').style.display = TH.bt ? '' : 'none';
     $('sSee').value = S.see; $('vSee').textContent = S.see + '%'; $('lSee').style.display = SC.on ? '' : 'none';
     $('sWl').value = S.wlift; $('vWl').textContent = S.wlift + ' px';
@@ -1068,6 +1070,7 @@
   $('sSym').onchange = e => { S.sym = e.target.value; save(); setTheme(S.theme); };
   $('sSfx').onchange = e => { S.sfx = e.target.checked; save(); if (S.sfx) { audio(); playSnd('drop'); } };
   $('sMus').onchange = e => { S.music = e.target.checked; save(); audio(); if (S.music) setTimeout(startMusic, 60); else stopMusic(); };
+  $('sMotOutside').onchange = e => { S.motionOutside = e.target.checked; save(); particles(); };
   $('sMot').onchange = e => { S.motion = e.target.checked; save(); particles(); sceneMotion(); dirty = true; kick(); };
   $('sPstr').oninput = e => { S.pstr = +e.target.value; $('vPstr').textContent = S.pstr + '%'; toneBg(); dirty = true; kick(); saveSoon(); };
   $('sSee').oninput = e => { S.see = +e.target.value; S.seeTheme = TH.id; $('vSee').textContent = S.see + '%'; dirty = true; kick(); saveSoon(); };
