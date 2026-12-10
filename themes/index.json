@@ -22,5 +22,9 @@
   {
     "id": "space",
     "name": "Space"
+  },
+  {
+    "id": "forest",
+    "name": "Enchanted Forest"
   }
 ]
