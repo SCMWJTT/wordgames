@@ -2,37 +2,5 @@
   {
     "id": "classic",
     "name": "Classic"
-  },
-  {
-    "id": "carnival",
-    "name": "Carnival"
-  },
-  {
-    "id": "christmas",
-    "name": "Christmas"
-  },
-  {
-    "id": "ocean",
-    "name": "Ocean"
-  },
-  {
-    "id": "autumn",
-    "name": "Autumn"
-  },
-  {
-    "id": "space",
-    "name": "Space"
-  },
-  {
-    "id": "forest",
-    "name": "Enchanted Forest"
-  },
-  {
-    "id": "royalharvest",
-    "name": "Autumn Royal Harvest (MW-007)"
-  },
-  {
-    "id": "goldenblossom",
-    "name": "Forest Golden Blossom (MW-008)"
   }
 ]
