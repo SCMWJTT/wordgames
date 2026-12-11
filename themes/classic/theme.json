@@ -15,51 +15,51 @@
   "modes": {
     "light": {
       "palette": {
-        "page": "#FAF9F6",
-        "panel": "#FFFFFF",
+        "page": "#EEE5D5",
+        "panel": "#FFF9ED",
         "text": "#292015",
         "muted": "#655B50",
         "plain": "#F8F0DF",
-        "grid": "#D8CBB0",
-        "tw": "#E54C51",
-        "dw": "#F17E9C",
-        "tl": "#2675D9",
-        "dl": "#82BDEA",
-        "st": "#F17E9C",
+        "grid": "#C9B99C",
+        "tw": "#B52C40",
+        "dw": "#E78DB4",
+        "tl": "#2058BD",
+        "dl": "#80CDE9",
+        "st": "#936522",
         "accent": "#F6B93F",
         "icon": "#292015",
         "tileInk": "#292015",
         "premiumInk": {
           "tw": "#FFFFFF",
-          "dw": "#FFFFFF",
+          "dw": "#532039",
           "tl": "#FFFFFF",
-          "dl": "#FFFFFF",
-          "st": "#FFFFFF"
+          "dl": "#16465C",
+          "st": "#FFE39A"
         }
       }
     },
     "dark": {
       "palette": {
-        "page": "#181C23",
-        "panel": "#252C35",
-        "text": "#F1ECE3",
-        "muted": "#C2C5C9",
-        "plain": "#343B45",
-        "grid": "#505966",
-        "tw": "#B8313D",
-        "dw": "#96365F",
-        "tl": "#245FAF",
-        "dl": "#315D80",
-        "st": "#96365F",
+        "page": "#101820",
+        "panel": "#25313B",
+        "text": "#F5EDE0",
+        "muted": "#C5CDD2",
+        "plain": "#293640",
+        "grid": "#65747E",
+        "tw": "#B52C40",
+        "dw": "#E78DB4",
+        "tl": "#2058BD",
+        "dl": "#80CDE9",
+        "st": "#936522",
         "accent": "#F6B93F",
-        "icon": "#F1ECE3",
+        "icon": "#F5EDE0",
         "tileInk": "#292015",
         "premiumInk": {
           "tw": "#FFFFFF",
-          "dw": "#FFFFFF",
+          "dw": "#532039",
           "tl": "#FFFFFF",
-          "dl": "#FFFFFF",
-          "st": "#FFFFFF"
+          "dl": "#16465C",
+          "st": "#FFE39A"
         }
       }
     }
@@ -73,7 +73,7 @@
     ],
     "centerScale": 1,
     "centerLayer": "below-tiles",
-    "premiumIconScale": 0.82
+    "premiumIconScale": 0.78
   },
   "effects": {
     "boardArtOpacity": 0,
