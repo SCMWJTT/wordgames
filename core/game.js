@@ -40,6 +40,7 @@
     '<div class="ov" id="stats"><div class="box"><b>Scores and history</b><div id="statBody"></div><button id="statClear">Clear history</button><button id="statClose">Close</button></div></div>' +
     '<div class="ov" id="set"><div class="box">' +
       '<h4>Look</h4><label>Theme<select id="sTheme"></select></label>' +
+      '<label>Screen layout<select id="sLayout"><option value="auto">Automatic</option><option value="portrait">Portrait</option><option value="landscape">Landscape (when wide enough)</option></select></label>' +
       '<label>Light or dark<select id="sMode"><option value="system">Same as the phone</option><option value="light">Light</option><option value="dark">Dark</option></select></label>' +
       '<label id="lSee"><span>Board see-through (moving backgrounds): <b id="vSee"></b></span><input type="range" id="sSee" min="0" max="40" step="2"></label>' +
       '<label id="lPstr"><span>Theme picture strength (painted boards): <b id="vPstr"></b></span><input type="range" id="sPstr" min="30" max="100" step="5"></label>' +
@@ -662,16 +663,27 @@
     const c = Math.floor((x - b.left - view.x) / view.s), r = Math.floor((y - b.top - view.y) / view.s);
     return (r < 0 || c < 0 || r >= N || c >= N) ? null : { r, c };
   }
-  function relayout() {   // the board takes the full width, or all the height that is left on a short screen
+  function relayout() {
+    const app = $('app');
+    const landscape = S.layoutMode !== 'portrait' && (S.layoutMode === 'landscape' ? innerWidth >= 560 && innerWidth > innerHeight : innerWidth >= 640 && innerWidth / innerHeight >= 1.25);
+    app.classList.toggle('landscape', landscape);
     $('scrBox').style.display = scrOn() ? '' : 'none';
-    metrics(rack); if (scrOn()) metrics(scr);
-    const app = $('app'), cs = getComputedStyle(app); let others = 0, n = 0;
-    for (const el of app.children) { if (el.id === 'bw' || !el.offsetHeight) continue; others += el.offsetHeight; n++; }
+    const cs = getComputedStyle(app);
     const pad = TH.pad * 2;
-    const availH = app.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - others - (parseFloat(cs.rowGap) || 0) * n - pad;
-    const availW = app.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - pad;
+    const h = app.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const w = app.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const gap = parseFloat(cs.columnGap) || 6;
+    const sideMin = Math.min(300, Math.max(240, w * .32));
+    const boardOuter = Math.min(h, w - sideMin - gap);
+    if (landscape) app.style.setProperty('--board-column', Math.max(1, boardOuter) + 'px');
+    else app.style.removeProperty('--board-column');
+    metrics(rack); if (scrOn()) metrics(scr);
+    let others = 0, n = 0;
+    for (const el of app.children) { if (el.id === 'bw' || !el.offsetHeight) continue; others += el.offsetHeight; n++; }
+    const availH = landscape ? h - pad : h - others - (parseFloat(cs.rowGap) || 0) * n - pad;
+    const availW = landscape ? boardOuter - pad : w - pad;
     const was = view.s <= fit * 1.01;
-    W = Math.floor(Math.max(200, Math.min(availW, availH))); dpr = Math.min(3, window.devicePixelRatio || 1);
+    W = Math.floor(Math.max(1, Math.min(availW, availH))); dpr = Math.min(3, window.devicePixelRatio || 1);
     cv.style.width = cv.style.height = W + 'px'; cv.width = cv.height = Math.round(W * dpr);
     fit = W / N; if (was) view.s = fit; clampView(view); dirty = true; kick();
     requestAnimationFrame(placeBg);
@@ -1054,7 +1066,7 @@
   // ---------- settings ----------
   $('mSet').onclick = () => {
     close('menu');
-    $('sTheme').value = S.theme; $('sMode').value = S.mode; $('sFirst').value = S.first; $('sLevel').value = S.level; $('sZoom').value = S.zoom;
+    $('sLayout').value = S.layoutMode || 'auto'; $('sTheme').value = S.theme; $('sMode').value = S.mode; $('sFirst').value = S.first; $('sLevel').value = S.level; $('sZoom').value = S.zoom;
     $('sRare').checked = S.noRare; $('hBal').checked = S.hBal; $('hDup').checked = S.hDup; $('hHard').checked = S.hHard; $('sBagOn').checked = S.showBag; $('sScr').checked = S.scratch; $('sHap').checked = S.hap;
     $('sLsz').value = S.lsz; $('sPsz').value = S.psz; $('sSym').value = S.sym; $('sSfx').checked = S.sfx; $('sMus').checked = S.music; $('sMot').checked = S.motion; $('sAmbientOpacity').value = S.ambientOpacity ?? Math.round((TH.fx.particleOpacity ?? .12)*100); $('vAmbientOpacity').textContent = $('sAmbientOpacity').value + '%'; $('sMotOutside').checked = S.motionOutside !== false;
     $('sPstr').value = Math.round(pStr() * 100); $('vPstr').textContent = Math.round(pStr() * 100) + '%'; $('lPstr').style.display = TH.bt ? '' : 'none';
@@ -1065,6 +1077,7 @@
   };
   $('sClose').onclick = () => close('set');
   $('sTheme').onchange = async e => { const id = e.target.value; if (await setTheme(id)) { S.theme = id; save(); } else e.target.value = S.theme; };
+  $('sLayout').onchange = e => { S.layoutMode = e.target.value; save(); relayout(); };
   $('sMode').onchange = e => { S.mode = e.target.value; save(); setTheme(S.theme); };
   [['sFirst', 'first'], ['sLevel', 'level']].forEach(([id, k]) => { $(id).onchange = e => { S[k] = e.target.value; save(); }; });
   $('sZoom').onchange = e => { S.zoom = +e.target.value; save(); };
