@@ -29,6 +29,7 @@
     '<h4>Game</h4><table>' + row('Bingo bonus', 'dBingo') + '</table>' +
     '<label class="ck"><input type="checkbox" id="dCR"> Ask before cancelling a game</label>' +
     '<label class="ck"><input type="checkbox" id="dSB"> Test only: the player who goes first gets one blank and no S in their first rack</label>' +
+    '<h4>Summer artwork</h4><label>Playing surface opacity: <b id="dSurfaceValue">65%</b><input id="dSurface" type="range" min="0" max="100" step="1"></label><small>Summer only. Applies immediately and saves separately from game tuning.</small>' +
     '<h4>Simulation</h4><label>Player level<select id="dsA"><option value="hard">Hard</option><option value="medium">Medium</option><option value="easy">Easy</option></select></label>' +
     '<label>Computer level<select id="dsB"><option value="hard">Hard</option><option value="medium">Medium</option><option value="easy">Easy</option></select></label>' +
     '<label>Speed<select id="dsS"><option value="normal">About 2 seconds per play</option><option value="fast">Fast (as quick as the phone can go)</option></select></label>' +
@@ -41,7 +42,9 @@
   const mb = document.createElement('button'); mb.textContent = 'Developer';
   $('menu').querySelector('.box').insertBefore(mb, $('mClose'));
 
+  $('dSurface').oninput = e => { window.WG.setSummerSurfaceOpacity(e.target.value); $('dSurfaceValue').textContent = e.target.value + '%'; };
   function fill() {
+    $('dSurface').value = window.WG.summerSurfaceOpacity(); $('dSurfaceValue').textContent = $('dSurface').value + '%';
     LET.split('').forEach((ch, k) => { $('dc' + k).value = C.bag[ch] || 0; if (ch !== '?') { $('dv' + k).value = C.values[ch] || 0; $('dt' + k).value = C.tiers[ch] || 2; } });
     const L = C.luck;
     $('dBingo').value = C.bingo; $('dPairs').value = L.pairs; $('dPc').value = L.pairChance; $('dVmin').value = L.vmin; $('dVmax').value = L.vmax;
