@@ -147,3 +147,6 @@ body.btheme.dark .row button:not(#bPlay){border:1px solid color-mix(in srgb,var(
 #app.landscape #title{font-size:clamp(18px,3vw,32px)}
 @media(min-height:540px){#app.landscape{grid-template-rows:auto auto auto auto 1fr;row-gap:clamp(8px,1.7vh,18px)}}
 @media(max-height:440px){#app.landscape #top{display:flex;flex-wrap:wrap;padding:2px 4px;gap:3px}#app.landscape #sbox{border-top:0;padding-top:0;margin-left:auto;flex:none}#app.landscape #title{font-size:16px}#app.landscape #sbox .sc{padding:1px 3px;font-size:9px}#app.landscape #sbox .sc b{font-size:16px}#app.landscape #bagimg{width:18px;height:18px}}
+
+/* Landscape environmental art is independent of board geometry. */
+#landArt{display:none;position:fixed;z-index:0;pointer-events:none;background-repeat:no-repeat;background-position:center bottom;background-size:100% auto;}
