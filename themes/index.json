@@ -2,5 +2,13 @@
   {
     "id": "classic",
     "name": "Classic"
+  },
+  {
+    "id": "christmas",
+    "name": "Christmas Enchantment"
+  },
+  {
+    "id": "ocean",
+    "name": "Ocean Reef"
   }
 ]

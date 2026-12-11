@@ -362,7 +362,7 @@
       if (id !== 'classic') {
         const t = await manifest(id), tm = t.modes[mode] || t.modes.light || {};
         put(t, BASE + 'themes/' + id + '/'); name = t.name || id; scn = t.scene ? { def: t.scene, dir: BASE + 'themes/' + id + '/', id } : null;
-        bt = t.board ? Object.assign({ dir: BASE + 'themes/' + id + '/' }, t.board) : null;
+        bt = t.board ? Object.assign({ dir: BASE + 'themes/' + id + '/' }, t.board, tm.board || {}) : null;
         Object.assign(pal, tm.palette || {}); Object.assign(ink, (tm.palette || {}).premiumInk || {}); Object.assign(fx, t.effects || {}, tm.effects || {}); Object.assign(lay, t.layout || {});
       }
     } catch (e) {
