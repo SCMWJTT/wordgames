@@ -542,14 +542,10 @@
     root.style.display = 'block';
     const landscape = app.classList.contains('landscape'), a = app.getBoundingClientRect(), b = $('bw').getBoundingClientRect();
     root.style.left = a.left + 'px'; root.style.top = a.top + 'px';
-    root.style.width = (landscape ? Math.max(0,b.left-a.left-4) : a.width) + 'px';
+    root.style.width = a.width + 'px';
     root.style.height = a.height + 'px';
     root.classList.toggle('summer-landscape', landscape);
-    const controls = app.querySelector('.row');
-    const free = controls ? Math.max(0, a.bottom - controls.getBoundingClientRect().bottom) : 0;
-    const stop = Math.min(85, Math.max(0, free / Math.max(1,a.height) * 100));
-    const mask = landscape ? `linear-gradient(to top, black 0%, black ${stop}%, rgba(0,0,0,.25) ${Math.min(95,stop+22)}%, rgba(0,0,0,.07) 100%)` : 'linear-gradient(to top, black, rgba(0,0,0,.15) 65%, rgba(0,0,0,.08))';
-    root.style.maskImage = mask; root.style.webkitMaskImage = mask;
+    root.style.maskImage = 'none'; root.style.webkitMaskImage = 'none';
     const now = new Date(), hour = now.getHours() + now.getMinutes()/60, override = S.summerScene || 'auto';
     const scene = override !== 'auto' ? override : hour >= 17 && hour < 20 ? 'evening' : TH.mode === 'dark' ? 'night' : 'day';
     const key = (landscape ? 'landscape-' : 'portrait-') + scene;
@@ -559,7 +555,7 @@
     const url = BASE + 'themes/summer/' + key + '.webp';
     loadImg(url).then(() => {
       if (request !== summerRequest || TH.id !== 'summer') return;
-      $('cv').style.backgroundImage = 'url("' + url + '")'; $('cv').style.backgroundSize = 'cover'; $('cv').style.backgroundPosition = 'center';
+      $('cv').style.backgroundImage = '';
       const next = 1-summerSlot, layers = root.children;
       layers[next].style.backgroundImage = 'url("' + url + '")';
       layers[next].style.opacity = '1'; layers[summerSlot].style.opacity = '0'; summerSlot = next;
@@ -655,6 +651,11 @@
     drawTop(s, p);
   }
   function drawBase(s, p, fx, bs, see) {
+    if (TH.id === 'summer') {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, (S.summerSurfaceOpacity ?? 65)/100));
+      ctx.fillStyle = p.plain; ctx.fillRect(0,0,W,W); ctx.restore();
+    } else {
     if (see) { ctx.clearRect(0, 0, W, W); ctx.globalAlpha = 1 - see; }
     if (TH.bt) { ctx.fillStyle = p.plain; ctx.fillRect(0, 0, W, W); ctx.globalAlpha = (1 - see) * pStr(); ctx.drawImage(TH.bt.img, view.x, view.y, bs, bs); ctx.globalAlpha = see ? 1 - see : 1; }
     else { ctx.fillStyle = p.plain; ctx.fillRect(0, 0, W, W); }
@@ -665,7 +666,7 @@
     }
     if (!TH.bt && TH.img.art && fx.boardArtOpacity > 0) { ctx.globalAlpha = fx.boardArtOpacity * (1 - see); ctx.drawImage(TH.img.art, view.x, view.y, bs, bs); }
     ctx.globalAlpha = 1;
-    if (TH.id === 'summer') { ctx.save(); ctx.globalCompositeOperation = 'destination-in'; ctx.globalAlpha = Math.max(0, Math.min(1, (S.summerSurfaceOpacity ?? 65)/100)); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,W,W); ctx.restore(); }
+    }
     const c0 = Math.max(0, Math.floor(-view.x / s)), c1 = Math.min(N - 1, Math.floor((W - view.x) / s)), r0 = Math.max(0, Math.floor(-view.y / s)), r1 = Math.min(N - 1, Math.floor((W - view.y) / s));
     if (TH.bt) ctx.globalAlpha = TH.bt.grid == null ? .35 : TH.bt.grid;
     ctx.strokeStyle = p.grid; ctx.lineWidth = 1; ctx.beginPath();
@@ -739,7 +740,7 @@
     const w = app.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     const gap = parseFloat(cs.columnGap) || 6;
     const sideMin = Math.min(300, Math.max(240, w * .32));
-    const statusReserve = landscape && TH.id === 'summer' ? $('status').offsetHeight + (parseFloat(cs.rowGap) || 6) : 0;
+    const statusReserve = 0;
     const boardOuter = Math.min(h - statusReserve, w - sideMin - gap);
     if (landscape) app.style.setProperty('--board-column', Math.max(1, boardOuter) + 'px');
     else app.style.removeProperty('--board-column');
