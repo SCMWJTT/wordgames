@@ -150,3 +150,7 @@ body.btheme.dark .row button:not(#bPlay){border:1px solid color-mix(in srgb,var(
 
 /* Landscape environmental art is independent of board geometry. */
 #landArt{display:none;position:fixed;z-index:0;pointer-events:none;background-repeat:no-repeat;background-position:center bottom;background-size:100% auto;}
+
+#summerScene{display:none;position:fixed;z-index:0;pointer-events:none;overflow:hidden}
+#summerScene>div{position:absolute;inset:0;background-position:center bottom;background-size:cover;background-repeat:no-repeat;opacity:0;transition:opacity 2s ease}
+@media(prefers-reduced-motion:reduce){#summerScene>div{transition:none}}
