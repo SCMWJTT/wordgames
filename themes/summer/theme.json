@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "summer",
+  "name": "Summer Escape",
+  "fallback": "classic",
+  "board": {
+    "image": "board-light.webp",
+    "grid": 0.5,
+    "centreInPicture": false,
+    "frame": [
+      "#e1b86b",
+      "#88612e"
+    ],
+    "panelAlpha": 0.91,
+    "pictureStrength": 1
+  },
+  "modes": {
+    "light": {
+      "palette": {
+        "page": "#d5e8e5",
+        "panel": "#f5e9ce",
+        "text": "#292015",
+        "muted": "#655b50",
+        "icon": "#292015",
+        "plain": "#e9c991",
+        "grid": "#b7a98b"
+      },
+      "board": {
+        "image": "board-light.webp",
+        "edge": "#d5e8e5"
+      }
+    },
+    "dark": {
+      "palette": {
+        "page": "#101e35",
+        "panel": "#17334a",
+        "text": "#f8efdf",
+        "muted": "#c5d4d9",
+        "icon": "#f8efdf",
+        "plain": "#102943",
+        "grid": "#71888b"
+      },
+      "board": {
+        "image": "board-dark.webp",
+        "edge": "#101e35"
+      }
+    }
+  },
+  "effects": {
+    "fullColorPremium": true,
+    "quietAmbient": true
+  }
+}
