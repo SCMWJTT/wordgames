@@ -174,3 +174,10 @@ body.summer-ui #app .row button:active:not(:disabled){transform:translateY(2px);
 body.summer-ui #app:not(.landscape){justify-content:flex-start;gap:4px}
 body.summer-ui #app.landscape{row-gap:6px}
 @media(max-height:440px){body.summer-ui #app.landscape{row-gap:3px}}
+
+body.summer-ui #app #scrBox .sh{margin-bottom:8px}
+body.summer-ui #sfb{display:none}
+body.summer-ui #app #status{min-height:20px;line-height:20px;font-weight:800}
+body.summer-ui #app.landscape{grid-template-rows:auto 0 auto auto 1fr auto}
+body.summer-ui #app.landscape #status{grid-column:2;grid-row:6;align-self:end}
+body.summer-ui #app.landscape #bw{grid-row:1 / 6}
