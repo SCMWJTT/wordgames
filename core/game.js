@@ -50,7 +50,7 @@
       '<h4>Sound and movement</h4><label class="ck"><input type="checkbox" id="sSfx"> Sound effects</label>' +
       '<label class="ck"><input type="checkbox" id="sMus"> Background music (when the theme has it)</label>' +
       '<label class="ck"><input type="checkbox" id="sMot"> Moving decorations (particles, centre piece, celebrations)</label>' +
-      '<label>Summer scenery<select id="sSummerScene"><option value="auto">Automatic (local time)</option><option value="day">Day</option><option value="evening">Evening</option><option value="night">Night</option></select></label>' +
+      '<label>Timed themes<select id="sSummerScene"><option value="auto">Automatic (local time)</option><option value="day">Day</option><option value="evening">Evening</option><option value="night">Night</option></select></label>' +
       '<label>Landscape artwork intensity <input type="range" id="sLandArt" min="0" max="100"></label>' +
       '<label>Landscape upward fade <input type="range" id="sLandFade" min="10" max="100"></label>' +
       '<label>Ambient speed (% of normal) <input type="range" id="sAmbientSpeed" min="0" max="200"></label>' +
@@ -541,7 +541,7 @@
     root.style.left = a.left + 'px'; root.style.top = a.top + 'px';
     root.style.width = (landscape ? Math.max(0,b.left-a.left-4) : a.width) + 'px';
     root.style.height = a.height + 'px';
-    const hour = new Date().getHours(), override = S.summerScene || 'auto';
+    const now = new Date(), hour = now.getHours() + now.getMinutes()/60, override = S.summerScene || 'auto';
     const scene = override !== 'auto' ? override : hour >= 17 && hour < 20 ? 'evening' : TH.mode === 'dark' ? 'night' : 'day';
     const key = (landscape ? 'landscape-' : 'portrait-') + scene;
     root.style.opacity = (S.landArtOpacity ?? 90)/100;
