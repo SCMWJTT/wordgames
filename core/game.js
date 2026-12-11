@@ -541,6 +541,12 @@
     root.style.left = a.left + 'px'; root.style.top = a.top + 'px';
     root.style.width = (landscape ? Math.max(0,b.left-a.left-4) : a.width) + 'px';
     root.style.height = a.height + 'px';
+    root.classList.toggle('summer-landscape', landscape);
+    const controls = app.querySelector('.row');
+    const free = controls ? Math.max(0, a.bottom - controls.getBoundingClientRect().bottom) : 0;
+    const stop = Math.min(85, Math.max(0, free / Math.max(1,a.height) * 100));
+    const mask = landscape ? `linear-gradient(to top, black 0%, black ${stop}%, rgba(0,0,0,.25) ${Math.min(95,stop+22)}%, rgba(0,0,0,.07) 100%)` : 'linear-gradient(to top, black, rgba(0,0,0,.15) 65%, rgba(0,0,0,.08))';
+    root.style.maskImage = mask; root.style.webkitMaskImage = mask;
     const now = new Date(), hour = now.getHours() + now.getMinutes()/60, override = S.summerScene || 'auto';
     const scene = override !== 'auto' ? override : hour >= 17 && hour < 20 ? 'evening' : TH.mode === 'dark' ? 'night' : 'day';
     const key = (landscape ? 'landscape-' : 'portrait-') + scene;
