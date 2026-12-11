@@ -390,7 +390,7 @@
     if (tok !== themeTok) return false;
     const b = document.body, st = b.style;
     ['page', 'panel', 'text', 'muted', 'plain', 'grid', 'accent', 'icon', 'tileInk'].forEach(k => st.setProperty('--' + k, pal[k]));
-    b.classList.toggle('dark', mode === 'dark'); b.classList.toggle('notile', !img.tile);
+    b.classList.toggle('summer-ui', TH.id === 'summer'); b.classList.toggle('dark', mode === 'dark'); b.classList.toggle('notile', !img.tile);
     st.setProperty('--tileimg', img.tile ? 'url("' + A.tile + '")' : 'none');
     $('rackBox').classList.toggle('plain', !A.rack); st.setProperty('--rackimg', A.rack ? 'url("' + A.rack + '")' : 'none');
     $('bw').classList.toggle('framed', !!A.frame); st.setProperty('--frameimg', A.frame ? 'url("' + A.frame + '")' : 'none');
