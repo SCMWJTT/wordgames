@@ -181,3 +181,13 @@ body.summer-ui #app #status{min-height:20px;line-height:20px;font-weight:800}
 body.summer-ui #app.landscape{grid-template-rows:auto 0 auto auto 1fr auto}
 body.summer-ui #app.landscape #status{grid-column:2;grid-row:6;align-self:end}
 body.summer-ui #app.landscape #bw{grid-row:1 / 6}
+
+/* One continuous Summer panorama, visible through the canvas. */
+body.summer-ui #summerScene>div,body.summer-ui #summerScene.summer-landscape>div{background-size:cover;background-position:center center}
+body.summer-ui #app #bw{background:transparent;border:0;outline:2px solid var(--fr1);outline-offset:-2px}
+body.summer-ui #app.landscape{grid-template-rows:auto auto auto auto 1fr;row-gap:clamp(8px,1.7vh,18px)}
+body.summer-ui #app.landscape #status{grid-column:1;grid-row:2;align-self:start}
+body.summer-ui #app.landscape #bw{grid-row:1 / 6}
+body.summer-ui #app.landscape #scrBox .sh{margin-bottom:12px}
+body.summer-ui #app.landscape .row{gap:8px}
+@media(max-height:440px){body.summer-ui #app.landscape{row-gap:4px}body.summer-ui #app.landscape #scrBox .sh{margin-bottom:6px}body.summer-ui #app.landscape .row{gap:3px}}
