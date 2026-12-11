@@ -220,6 +220,9 @@
     cur = r; $('bPlay').disabled = G.over || G.turn !== 0; $('bPlayT').textContent = 'Play ' + r.total;
   }
   function scFeedback() {
+    try { scFeedbackInner(); } finally { if (TH.id === 'summer' && scrOn() && scr.items.some(Boolean) && !placed.length && $('sfb').textContent) say($('sfb').textContent); }
+  }
+  function scFeedbackInner() {
     if (!scrOn()) return; const fb = $('sfb'), ts = scr.items.filter(Boolean);
     if (!ts.length) { fb.className = 'mu'; fb.textContent = 'Try words here before you place them.'; return; }
     if (!E.ready) { fb.textContent = ''; return; }
@@ -734,13 +737,14 @@
     const w = app.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     const gap = parseFloat(cs.columnGap) || 6;
     const sideMin = Math.min(300, Math.max(240, w * .32));
-    const boardOuter = Math.min(h, w - sideMin - gap);
+    const statusReserve = landscape && TH.id === 'summer' ? $('status').offsetHeight + (parseFloat(cs.rowGap) || 6) : 0;
+    const boardOuter = Math.min(h - statusReserve, w - sideMin - gap);
     if (landscape) app.style.setProperty('--board-column', Math.max(1, boardOuter) + 'px');
     else app.style.removeProperty('--board-column');
     metrics(rack); if (scrOn()) metrics(scr);
     let others = 0, n = 0;
     for (const el of app.children) { if (el.id === 'bw' || !el.offsetHeight) continue; others += el.offsetHeight; n++; }
-    const availH = landscape ? h - pad : h - others - (parseFloat(cs.rowGap) || 0) * n - pad;
+    const availH = landscape ? h - pad - statusReserve : h - others - (parseFloat(cs.rowGap) || 0) * n - pad;
     const availW = landscape ? boardOuter - pad : w - pad;
     const was = view.s <= fit * 1.01;
     W = Math.floor(Math.max(1, Math.min(availW, availH))); dpr = Math.min(3, window.devicePixelRatio || 1);
