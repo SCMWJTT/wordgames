@@ -519,7 +519,7 @@
   function boardTheme(bt) {
     const b = document.body; b.classList.toggle('btheme', !!bt);
     const st = b.style;
-    if (!bt) { $('tbg').style.backgroundImage = 'none'; return; }
+    if (!bt) { const t = $('tbg').style; t.backgroundImage = 'none'; t.backgroundColor = ''; t.backgroundSize = ''; t.backgroundPosition = ''; st.removeProperty('--wash'); return; }
     st.setProperty('--fr1', (bt.frame || [])[0] || '#d9b36c'); st.setProperty('--fr2', (bt.frame || [])[1] || '#9c7a3c');
     st.setProperty('--pa', Math.round((bt.panelAlpha == null ? .85 : bt.panelAlpha) * 100) + '%');
     const t = $('tbg'); t.style.backgroundColor = bt.edge || ''; t.style.backgroundImage = bt.background ? 'url("' + bt.dir + bt.background + '")' : 'none';
@@ -611,9 +611,9 @@
       const k = KIND[C.board[r][c]]; if (!k) continue;
       const x = view.x + c * s, y = view.y + r * s, cx = x + s / 2, cy = y + s / 2;
       if (k === 'st' && TH.bt && TH.bt.centreInPicture) continue;   // the picture's centre artwork is the centre square
-      if (TH.bt) paintedSquare(x, y, s, p[k]); else { ctx.fillStyle = p[k]; rr(x + 1.5, y + 1.5, s - 2, s - 2, Math.min(4, s * .12)); ctx.fill(); }
+      if (TH.fx.raisedPremium) paintedSquare(x, y, s, p[k]); else { ctx.fillStyle = p[k]; ctx.fillRect(x + 1, y + 1, s - 2, s - 2); ctx.strokeStyle = 'rgba(0,0,0,.18)'; ctx.lineWidth = 1; ctx.strokeRect(x + 1.5, y + 1.5, s - 3, s - 3); }
       if (k === 'st' && TH.orn) continue;
-      const im = TH.fx.fullColorPremium && S.sym === 'theme' && k !== 'st' ? TH.img[k] : tinted(k), oy = TH.bt ? s * .035 : 0;
+      const im = TH.fx.fullColorPremium && (!S.sym || S.sym === 'theme') && k !== 'st' ? TH.img[k] : tinted(k), oy = TH.fx.raisedPremium ? s * .035 : 0;
       if (im) ctx.drawImage(im, cx - isz / 2, cy - isz / 2 - oy, isz, isz);
       else {   // no icon file: simple built-in shapes
         const q = s * .16; ctx.fillStyle = p.premiumInk[k] || '#fff'; ctx.beginPath();
@@ -1102,6 +1102,8 @@
     buildSlots(rack); buildSlots(scr); sizeFx();
     if (!restore()) newGame();
     applySettings(); relayout(); view = { s: fit, x: 0, y: 0 }; evaluate();
+    const registry = await fetch(BASE + 'themes/index.json').then(r => r.json()).catch(() => [{id:'classic'}]);
+    if (!registry.some(t => t.id === S.theme)) { S.theme = 'classic'; save(); }
     if (!(await setTheme(S.theme, true))) { S.theme = 'classic'; await setTheme('classic', true); }
     requestAnimationFrame(relayout);
     fetch(BASE + 'themes/index.json').then(r => r.json()).catch(() => [{ id: 'classic', name: 'Classic' }]).then(l => {
