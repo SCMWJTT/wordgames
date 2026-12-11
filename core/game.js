@@ -530,6 +530,11 @@
   function toneBg() { document.body.style.setProperty('--wash', ((1 - pStr()) * .9).toFixed(3)); }   // a soft wash over the background, the same amount the board is toned down
   function placeBg() {   // scales and shifts the background so its board area sits exactly behind the board on this screen
     const bt = TH.bt; if (!bt || !bt.background) return;
+    if ($('app').classList.contains('landscape')) {
+      const t = $('tbg').style;
+      t.backgroundSize = 'cover'; t.backgroundPosition = 'center';
+      return;
+    }
     const r = cv.getBoundingClientRect(), [bx, by, bsz] = bt.bgBoard, [bw, bh] = bt.bgSize, k = r.width / bsz, t = $('tbg').style;
     t.backgroundSize = (bw * k) + 'px ' + (bh * k) + 'px'; t.backgroundPosition = (r.left - bx * k) + 'px ' + (r.top - by * k) + 'px';
   }
@@ -665,7 +670,7 @@
   }
   function relayout() {
     const app = $('app');
-    const landscape = S.layoutMode !== 'portrait' && (S.layoutMode === 'landscape' ? innerWidth >= 560 && innerWidth > innerHeight : innerWidth >= 640 && innerWidth / innerHeight >= 1.25);
+    const landscape = S.layoutMode !== 'portrait' && (S.layoutMode === 'landscape' ? innerWidth >= 560 && innerWidth > innerHeight : innerWidth >= 560 && innerWidth / innerHeight >= 1.2);
     app.classList.toggle('landscape', landscape);
     $('scrBox').style.display = scrOn() ? '' : 'none';
     const cs = getComputedStyle(app);
