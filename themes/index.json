@@ -10,5 +10,9 @@
   {
     "id": "ocean",
     "name": "Ocean Reef"
+  },
+  {
+    "id": "summer",
+    "name": "Summer Escape"
   }
 ]
