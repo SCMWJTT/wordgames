@@ -16,7 +16,7 @@
   // ---------- page ----------
   document.title = C.name;
   document.body.insertAdjacentHTML('afterbegin',
-    '<div id="appbg"></div><div id="tbg"></div><div id="scene"></div><canvas id="fxb"></canvas><canvas id="fxt"></canvas><div id="app">' +
+    '<div id="appbg"></div><div id="tbg"></div><div id="scene"></div><div id="landArt" aria-hidden="true"></div><canvas id="fxb"></canvas><canvas id="fxt"></canvas><div id="app">' +
     '<div id="top"><img id="logo" alt="" src="' + ART + (C.logo || 'logo-wordgames.svg') + '"><div id="title"></div>' +
       '<div id="sbox"><div class="sc" id="sc0"><span><i class="dt"></i>You</span><b id="s0">0</b></div><div class="sc cp" id="sc1"><span><i class="dt"></i>Computer</span><b id="s1">0</b></div>' +
       '<button id="bagi" aria-label="Unseen tiles"><div class="sc"><span>Bag</span><b id="bagn">0</b></div><img id="bagimg" alt="" src="' + ART + 'bag.svg"></button></div></div>' +
@@ -50,6 +50,9 @@
       '<h4>Sound and movement</h4><label class="ck"><input type="checkbox" id="sSfx"> Sound effects</label>' +
       '<label class="ck"><input type="checkbox" id="sMus"> Background music (when the theme has it)</label>' +
       '<label class="ck"><input type="checkbox" id="sMot"> Moving decorations (particles, centre piece, celebrations)</label>' +
+      '<label>Landscape artwork intensity <input type="range" id="sLandArt" min="0" max="100"></label>' +
+      '<label>Landscape upward fade <input type="range" id="sLandFade" min="10" max="100"></label>' +
+      '<label>Ambient speed (% of normal) <input type="range" id="sAmbientSpeed" min="0" max="200"></label>' +
       '<label>Ambient opacity (developer tuning): <b id="vAmbientOpacity"></b><input type="range" id="sAmbientOpacity" min="0" max="100" step="1"></label>' +
       '<label class="ck"><input type="checkbox" id="sMotOutside"> Ambient particles outside board only</label>' +
       '<h4>Game</h4><label>Who plays first<select id="sFirst"><option value="random">Random</option><option value="me">Me</option><option value="computer">Computer</option><option value="alternate">Take turns each game</option></select></label>' +
@@ -462,7 +465,7 @@
     const dt = Math.min(.1, (ts - (pLast || ts)) / 1000); pLast = ts;
     bx.clearRect(0, 0, innerWidth, innerHeight);
     parts.forEach(p => {
-      p.y += p.v * dt; p.w += dt * .8; p.f = (p.f + dt * 6) % sp.n; const x = p.x + Math.sin(p.w) * 14;
+      p.y += p.v * dt * ((S.ambientSpeed ?? 100)/100); p.w += dt * .8 * ((S.ambientSpeed ?? 100)/100); p.f = (p.f + dt * 6) % sp.n; const x = p.x + Math.sin(p.w) * 14;
       if (p.y > innerHeight + 40) p.y = -40; else if (p.y < -40) p.y = innerHeight + 40;
       if (S.motionOutside !== false) { const b = cv.getBoundingClientRect(); if (x + p.z/2 > b.left && x - p.z/2 < b.right && p.y + p.z/2 > b.top && p.y - p.z/2 < b.bottom) return; }
       if (TH.fx.quietAmbient) { const blocked = ['bw','top','status','rackBox','scrBox'].some(id => { const el = $(id); if (!el) return false; const b = el.getBoundingClientRect(); return x+p.z/2>b.left && x-p.z/2<b.right && p.y+p.z/2>b.top && p.y-p.z/2<b.bottom; }); if (blocked) return; }
@@ -528,7 +531,26 @@
   }
   function pStr() { const bt = TH.bt; if (!bt) return 1; return S.pstr ? S.pstr / 100 : (bt.pictureStrength == null ? 1 : bt.pictureStrength); }
   function toneBg() { document.body.style.setProperty('--wash', ((1 - pStr()) * .9).toFixed(3)); }   // a soft wash over the background, the same amount the board is toned down
+  function updateLandscapeArt() {
+    const art = $('landArt'), app = $('app');
+    const active = app.classList.contains('landscape') && ['ocean','christmas'].includes(TH.id);
+    art.style.display = active ? 'block' : 'none';
+    if (!active) return;
+    const a = app.getBoundingClientRect(), b = $('bw').getBoundingClientRect();
+    const controls = app.querySelector('.row').getBoundingClientRect();
+    const width = Math.max(0, b.left - a.left - 4);
+    const free = Math.max(0, a.bottom - controls.bottom);
+    art.style.left = a.left + 'px'; art.style.bottom = Math.max(0, innerHeight-a.bottom) + 'px';
+    art.style.width = width + 'px';
+    art.style.height = Math.min(a.height, Math.max(free + 100, width * .62)) + 'px';
+    art.style.backgroundImage = 'url("' + BASE + 'themes/' + TH.id + '/landscape-' + TH.mode + '.webp")';
+    art.style.opacity = ((S.landArtOpacity ?? 90)/100 * Math.min(1,free/100)).toFixed(3);
+    const fade = S.landArtFade ?? 65;
+    const mask = 'linear-gradient(to top, black 0%, black ' + (100-fade) + '%, transparent 100%)';
+    art.style.maskImage = mask; art.style.webkitMaskImage = mask;
+  }
   function placeBg() {   // scales and shifts the background so its board area sits exactly behind the board on this screen
+    updateLandscapeArt();
     const bt = TH.bt; if (!bt || !bt.background) return;
     if ($('app').classList.contains('landscape')) {
       const t = $('tbg').style;
@@ -1073,7 +1095,7 @@
     close('menu');
     $('sLayout').value = S.layoutMode || 'auto'; $('sTheme').value = S.theme; $('sMode').value = S.mode; $('sFirst').value = S.first; $('sLevel').value = S.level; $('sZoom').value = S.zoom;
     $('sRare').checked = S.noRare; $('hBal').checked = S.hBal; $('hDup').checked = S.hDup; $('hHard').checked = S.hHard; $('sBagOn').checked = S.showBag; $('sScr').checked = S.scratch; $('sHap').checked = S.hap;
-    $('sLsz').value = S.lsz; $('sPsz').value = S.psz; $('sSym').value = S.sym; $('sSfx').checked = S.sfx; $('sMus').checked = S.music; $('sMot').checked = S.motion; $('sAmbientOpacity').value = S.ambientOpacity ?? Math.round((TH.fx.particleOpacity ?? .12)*100); $('vAmbientOpacity').textContent = $('sAmbientOpacity').value + '%'; $('sMotOutside').checked = S.motionOutside !== false;
+    $('sLsz').value = S.lsz; $('sPsz').value = S.psz; $('sSym').value = S.sym; $('sSfx').checked = S.sfx; $('sMus').checked = S.music; $('sMot').checked = S.motion; $('sLandArt').value = S.landArtOpacity ?? 90; $('sLandFade').value = S.landArtFade ?? 65; $('sAmbientSpeed').value = S.ambientSpeed ?? 100; $('sAmbientOpacity').value = S.ambientOpacity ?? Math.round((TH.fx.particleOpacity ?? .12)*100); $('vAmbientOpacity').textContent = $('sAmbientOpacity').value + '%'; $('sMotOutside').checked = S.motionOutside !== false;
     $('sPstr').value = Math.round(pStr() * 100); $('vPstr').textContent = Math.round(pStr() * 100) + '%'; $('lPstr').style.display = TH.bt ? '' : 'none';
     $('sSee').value = S.see; $('vSee').textContent = S.see + '%'; $('lSee').style.display = SC.on ? '' : 'none';
     $('sWl').value = S.wlift; $('vWl').textContent = S.wlift + ' px';
@@ -1091,6 +1113,9 @@
   $('sSfx').onchange = e => { S.sfx = e.target.checked; save(); if (S.sfx) { audio(); playSnd('drop'); } };
   $('sMus').onchange = e => { S.music = e.target.checked; save(); audio(); if (S.music) setTimeout(startMusic, 60); else stopMusic(); };
   $('sMotOutside').onchange = e => { S.motionOutside = e.target.checked; save(); particles(); };
+  $('sLandArt').oninput = e => { S.landArtOpacity = +e.target.value; updateLandscapeArt(); saveSoon(); };
+  $('sLandFade').oninput = e => { S.landArtFade = +e.target.value; updateLandscapeArt(); saveSoon(); };
+  $('sAmbientSpeed').oninput = e => { S.ambientSpeed = +e.target.value; saveSoon(); };
   $('sAmbientOpacity').oninput = e => { S.ambientOpacity = Number(e.target.value); $('vAmbientOpacity').textContent = S.ambientOpacity + '%'; save(); };
   $('sMot').onchange = e => { S.motion = e.target.checked; save(); particles(); sceneMotion(); dirty = true; kick(); };
   $('sPstr').oninput = e => { S.pstr = +e.target.value; $('vPstr').textContent = S.pstr + '%'; toneBg(); dirty = true; kick(); saveSoon(); };
