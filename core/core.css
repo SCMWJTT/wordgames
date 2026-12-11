@@ -124,3 +124,17 @@ body.btheme.dark .row button:not(#bPlay){border:1px solid color-mix(in srgb,var(
 #bPlay:disabled{opacity:.58;}
 #rackBox:not(.plain){border-left-width:8px;border-right-width:8px;border-image-width:9px 8px 11px;}
 #bw{border-color:color-mix(in srgb,var(--accent) 45%,var(--grid));}
+
+/* Landscape: full-height board on the right; all controls on the left. */
+#app.landscape{width:100%;max-width:none;display:grid;grid-template-columns:minmax(0,1fr) var(--board-column,50%);grid-template-rows:auto auto auto auto 1fr;gap:6px;align-items:start;justify-items:stretch;justify-content:stretch;align-content:start}
+#app.landscape #bw{grid-column:2;grid-row:1 / 6;align-self:center;justify-self:end}
+#app.landscape #top{grid-column:1;grid-row:1;flex-wrap:wrap}
+#app.landscape #title{font-size:clamp(16px,3vw,25px)}
+#app.landscape #sbox{margin-left:auto}
+#app.landscape #status{grid-column:1;grid-row:2}
+#app.landscape #rackBox{grid-column:1;grid-row:3}
+#app.landscape #scrBox{grid-column:1;grid-row:4}
+#app.landscape .row{grid-column:1;grid-row:5;align-self:start;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#app.landscape .row button{min-height:36px}
+#app.landscape #scrBox .sh{gap:3px;flex-wrap:wrap}
+@media (max-height:440px){#app.landscape{gap:3px;padding:4px}#app.landscape #logo{width:28px;height:28px}#app.landscape #top{padding:2px 4px}#app.landscape .row{grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}#app.landscape .row button{font-size:9px;min-height:34px}#app.landscape #bPlay{font-size:11px;flex-direction:column;gap:1px}#app.landscape #scrBox{padding:2px 4px}#app.landscape #scrBox .sh{margin-bottom:2px}}
