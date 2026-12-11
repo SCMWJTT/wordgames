@@ -538,7 +538,7 @@
   let summerKey = '', summerSlot = 0, summerRequest = 0;
   function summerScene() {
     const root = $('summerScene'), app = $('app');
-    if (TH.id !== 'summer') { root.style.display = 'none'; summerKey = ''; ++summerRequest; return; }
+    if (TH.id !== 'summer') { $('cv').style.backgroundImage = ''; root.style.display = 'none'; summerKey = ''; ++summerRequest; return; }
     root.style.display = 'block';
     const landscape = app.classList.contains('landscape'), a = app.getBoundingClientRect(), b = $('bw').getBoundingClientRect();
     root.style.left = a.left + 'px'; root.style.top = a.top + 'px';
@@ -559,6 +559,7 @@
     const url = BASE + 'themes/summer/' + key + '.webp';
     loadImg(url).then(() => {
       if (request !== summerRequest || TH.id !== 'summer') return;
+      $('cv').style.backgroundImage = 'url("' + url + '")'; $('cv').style.backgroundSize = 'cover'; $('cv').style.backgroundPosition = 'center';
       const next = 1-summerSlot, layers = root.children;
       layers[next].style.backgroundImage = 'url("' + url + '")';
       layers[next].style.opacity = '1'; layers[summerSlot].style.opacity = '0'; summerSlot = next;
@@ -643,7 +644,7 @@
   function draw() {
     dirty = false; const s = view.s, p = TH.pal, fx = TH.fx, bs = N * s;
     const see = SC.on ? Math.max(0, Math.min(.4, S.see / 100)) : 0;
-    const key = [view.s, view.x, view.y, W, dpr, see, pStr(), TH.id, TH.mode, S.sym, !!TH.img.art, !!TH.img.surf, TH.ver].join('|');
+    const key = [view.s, view.x, view.y, W, dpr, see, pStr(), S.summerSurfaceOpacity ?? 65, TH.id, TH.mode, S.sym, !!TH.img.art, !!TH.img.surf, TH.ver].join('|');
     if (key !== baseKey) {   // only when zoom, pan, size or theme changed; a drag reuses the cached picture
       baseKey = key; if (base.width !== cv.width) { base.width = cv.width; base.height = cv.height; }
       ctx = bctx; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, base.width, base.height); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -664,6 +665,7 @@
     }
     if (!TH.bt && TH.img.art && fx.boardArtOpacity > 0) { ctx.globalAlpha = fx.boardArtOpacity * (1 - see); ctx.drawImage(TH.img.art, view.x, view.y, bs, bs); }
     ctx.globalAlpha = 1;
+    if (TH.id === 'summer') { ctx.save(); ctx.globalCompositeOperation = 'destination-in'; ctx.globalAlpha = Math.max(0, Math.min(1, (S.summerSurfaceOpacity ?? 65)/100)); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,W,W); ctx.restore(); }
     const c0 = Math.max(0, Math.floor(-view.x / s)), c1 = Math.min(N - 1, Math.floor((W - view.x) / s)), r0 = Math.max(0, Math.floor(-view.y / s)), r1 = Math.min(N - 1, Math.floor((W - view.y) / s));
     if (TH.bt) ctx.globalAlpha = TH.bt.grid == null ? .35 : TH.bt.grid;
     ctx.strokeStyle = p.grid; ctx.lineWidth = 1; ctx.beginPath();
@@ -1196,7 +1198,7 @@
     loadDict();
     try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && C.sw !== false) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   }
-  window.WG = { pickTile: (bag, tiles, left, f, L) => E.pickTile(C, bag, tiles, left, f, L), luckFlags: () => ({ dup: S.hDup, bal: S.hBal, hard: S.hHard }), startSim, stopSim,
+  window.WG = { summerSurfaceOpacity: () => S.summerSurfaceOpacity ?? 65, setSummerSurfaceOpacity: v => { S.summerSurfaceOpacity = Math.max(0,Math.min(100,Number(v))); dirty = true; kick(); saveSoon(); }, pickTile: (bag, tiles, left, f, L) => E.pickTile(C, bag, tiles, left, f, L), luckFlags: () => ({ dup: S.hDup, bal: S.hBal, hard: S.hHard }), startSim, stopSim,
     get sim() { return SIM; }, get G() { return G; }, get S() { return S; }, get placed() { return placed; }, rack, scr, TH, setTheme, startNew, get view() { return view; }, get fit() { return fit; }, get busy() { return busy; }, get D() { return D; } };
   start();
 })();
