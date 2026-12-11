@@ -181,3 +181,22 @@ body.summer-ui #app #status{min-height:20px;line-height:20px;font-weight:800}
 body.summer-ui #app.landscape{grid-template-rows:auto 0 auto auto 1fr auto}
 body.summer-ui #app.landscape #status{grid-column:2;grid-row:6;align-self:end}
 body.summer-ui #app.landscape #bw{grid-row:1 / 6}
+
+/* Summer: single continuous scene, no legacy background or board wash. */
+body.summer-ui #appbg,body.summer-ui #tbg,body.summer-ui #scene,body.summer-ui #landArt{display:none!important}
+body.summer-ui #summerScene>div,body.summer-ui #summerScene.summer-landscape>div{background-size:cover;background-position:center center}
+body.summer-ui #summerScene::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,var(--summer-wash,.29)),transparent 85%);opacity:1}
+body.summer-ui #summerScene.summer-landscape::after{background:linear-gradient(to right,rgba(0,0,0,var(--summer-wash,.29)),transparent 48%)}
+body.summer-ui #app #bw{background:transparent;border:0;outline:2px solid var(--fr1);outline-offset:-2px}
+body.summer-ui #app.landscape{grid-template-rows:auto auto auto 1fr;row-gap:clamp(12px,2.6vh,28px)}
+body.summer-ui #app.landscape #top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
+body.summer-ui #app.landscape #title{grid-column:2 / 4}
+body.summer-ui #app.landscape #status{grid-column:1 / 3;grid-row:2;align-self:center;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25;min-width:0}
+body.summer-ui #app.landscape #sbox{grid-column:3;grid-row:2;width:auto;margin:0;justify-content:flex-end;border-top:0;padding:0}
+body.summer-ui #app.landscape #sbox .sc,body.summer-ui #app.landscape #sbox #bagi{flex:none}
+body.summer-ui #app.landscape #bw{grid-row:1 / 5}
+body.summer-ui #app.landscape #rackBox{grid-row:2}
+body.summer-ui #app.landscape #scrBox{grid-row:3}
+body.summer-ui #app.landscape .row{grid-row:4;gap:9px}
+body.summer-ui #app.landscape #scrBox .sh{margin-bottom:12px}
+@media(max-height:440px){body.summer-ui #app.landscape{row-gap:4px}body.summer-ui #app.landscape #top{gap:3px}body.summer-ui #app.landscape #scrBox .sh{margin-bottom:6px}body.summer-ui #app.landscape .row{gap:3px}}
