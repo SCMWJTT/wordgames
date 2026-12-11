@@ -138,3 +138,12 @@ body.btheme.dark .row button:not(#bPlay){border:1px solid color-mix(in srgb,var(
 #app.landscape .row button{min-height:36px}
 #app.landscape #scrBox .sh{gap:3px;flex-wrap:wrap}
 @media (max-height:440px){#app.landscape{gap:3px;padding:4px}#app.landscape #logo{width:28px;height:28px}#app.landscape #top{padding:2px 4px}#app.landscape .row{grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}#app.landscape .row button{font-size:9px;min-height:34px}#app.landscape #bPlay{font-size:11px;flex-direction:column;gap:1px}#app.landscape #scrBox{padding:2px 4px}#app.landscape #scrBox .sh{margin-bottom:2px}}
+
+/* Landscape title and score rows; compact header on short phones. */
+#app.landscape #top{display:grid;grid-template-columns:38px minmax(0,1fr);gap:5px;padding:6px}
+#app.landscape #sbox{grid-column:1 / -1;display:flex;justify-content:space-around;margin:0;border-top:1px solid var(--bd);padding-top:5px}
+#app.landscape #sbox .sc{flex:1}
+#app.landscape #sbox #bagi{flex:1}
+#app.landscape #title{font-size:clamp(18px,3vw,32px)}
+@media(min-height:540px){#app.landscape{grid-template-rows:auto auto auto auto 1fr;row-gap:clamp(8px,1.7vh,18px)}}
+@media(max-height:440px){#app.landscape #top{display:flex;flex-wrap:wrap;padding:2px 4px;gap:3px}#app.landscape #sbox{border-top:0;padding-top:0;margin-left:auto;flex:none}#app.landscape #title{font-size:16px}#app.landscape #sbox .sc{padding:1px 3px;font-size:9px}#app.landscape #sbox .sc b{font-size:16px}#app.landscape #bagimg{width:18px;height:18px}}
