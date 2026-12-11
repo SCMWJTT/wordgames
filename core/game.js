@@ -49,6 +49,7 @@
       '<h4>Sound and movement</h4><label class="ck"><input type="checkbox" id="sSfx"> Sound effects</label>' +
       '<label class="ck"><input type="checkbox" id="sMus"> Background music (when the theme has it)</label>' +
       '<label class="ck"><input type="checkbox" id="sMot"> Moving decorations (particles, centre piece, celebrations)</label>' +
+      '<label>Ambient opacity (developer tuning): <b id="vAmbientOpacity"></b><input type="range" id="sAmbientOpacity" min="0" max="100" step="1"></label>' +
       '<label class="ck"><input type="checkbox" id="sMotOutside"> Ambient particles outside board only</label>' +
       '<h4>Game</h4><label>Who plays first<select id="sFirst"><option value="random">Random</option><option value="me">Me</option><option value="computer">Computer</option><option value="alternate">Take turns each game</option></select></label>' +
       '<label>Computer level<select id="sLevel"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>' +
@@ -463,7 +464,8 @@
       p.y += p.v * dt; p.w += dt * .8; p.f = (p.f + dt * 6) % sp.n; const x = p.x + Math.sin(p.w) * 14;
       if (p.y > innerHeight + 40) p.y = -40; else if (p.y < -40) p.y = innerHeight + 40;
       if (S.motionOutside !== false) { const b = cv.getBoundingClientRect(); if (x + p.z/2 > b.left && x - p.z/2 < b.right && p.y + p.z/2 > b.top && p.y - p.z/2 < b.bottom) return; }
-      bx.globalAlpha = p.a; bx.drawImage(sp.img, (p.f | 0) * sp.w, 0, sp.w, sp.w, x - p.z / 2, p.y - p.z / 2, p.z, p.z);
+      if (TH.fx.quietAmbient) { const blocked = ['bw','top','status','rackBox','scrBox'].some(id => { const el = $(id); if (!el) return false; const b = el.getBoundingClientRect(); return x+p.z/2>b.left && x-p.z/2<b.right && p.y+p.z/2>b.top && p.y-p.z/2<b.bottom; }); if (blocked) return; }
+      bx.globalAlpha = S.ambientOpacity != null ? S.ambientOpacity/100 : (TH.fx.particleOpacity ?? p.a); bx.drawImage(sp.img, (p.f | 0) * sp.w, 0, sp.w, sp.w, x - p.z / 2, p.y - p.z / 2, p.z, p.z);
     });
     bx.globalAlpha = 1; pRun = requestAnimationFrame(pTick);
   }
@@ -1054,7 +1056,7 @@
     close('menu');
     $('sTheme').value = S.theme; $('sMode').value = S.mode; $('sFirst').value = S.first; $('sLevel').value = S.level; $('sZoom').value = S.zoom;
     $('sRare').checked = S.noRare; $('hBal').checked = S.hBal; $('hDup').checked = S.hDup; $('hHard').checked = S.hHard; $('sBagOn').checked = S.showBag; $('sScr').checked = S.scratch; $('sHap').checked = S.hap;
-    $('sLsz').value = S.lsz; $('sPsz').value = S.psz; $('sSym').value = S.sym; $('sSfx').checked = S.sfx; $('sMus').checked = S.music; $('sMot').checked = S.motion; $('sMotOutside').checked = S.motionOutside !== false;
+    $('sLsz').value = S.lsz; $('sPsz').value = S.psz; $('sSym').value = S.sym; $('sSfx').checked = S.sfx; $('sMus').checked = S.music; $('sMot').checked = S.motion; $('sAmbientOpacity').value = S.ambientOpacity ?? Math.round((TH.fx.particleOpacity ?? .12)*100); $('vAmbientOpacity').textContent = $('sAmbientOpacity').value + '%'; $('sMotOutside').checked = S.motionOutside !== false;
     $('sPstr').value = Math.round(pStr() * 100); $('vPstr').textContent = Math.round(pStr() * 100) + '%'; $('lPstr').style.display = TH.bt ? '' : 'none';
     $('sSee').value = S.see; $('vSee').textContent = S.see + '%'; $('lSee').style.display = SC.on ? '' : 'none';
     $('sWl').value = S.wlift; $('vWl').textContent = S.wlift + ' px';
@@ -1071,6 +1073,7 @@
   $('sSfx').onchange = e => { S.sfx = e.target.checked; save(); if (S.sfx) { audio(); playSnd('drop'); } };
   $('sMus').onchange = e => { S.music = e.target.checked; save(); audio(); if (S.music) setTimeout(startMusic, 60); else stopMusic(); };
   $('sMotOutside').onchange = e => { S.motionOutside = e.target.checked; save(); particles(); };
+  $('sAmbientOpacity').oninput = e => { S.ambientOpacity = Number(e.target.value); $('vAmbientOpacity').textContent = S.ambientOpacity + '%'; save(); };
   $('sMot').onchange = e => { S.motion = e.target.checked; save(); particles(); sceneMotion(); dirty = true; kick(); };
   $('sPstr').oninput = e => { S.pstr = +e.target.value; $('vPstr').textContent = S.pstr + '%'; toneBg(); dirty = true; kick(); saveSoon(); };
   $('sSee').oninput = e => { S.see = +e.target.value; S.seeTheme = TH.id; $('vSee').textContent = S.see + '%'; dirty = true; kick(); saveSoon(); };

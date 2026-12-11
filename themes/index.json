@@ -26,5 +26,13 @@
   {
     "id": "forest",
     "name": "Enchanted Forest"
+  },
+  {
+    "id": "royalharvest",
+    "name": "Autumn Royal Harvest (MW-007)"
+  },
+  {
+    "id": "goldenblossom",
+    "name": "Forest Golden Blossom (MW-008)"
   }
 ]
