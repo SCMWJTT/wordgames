@@ -16,7 +16,7 @@
   // ---------- page ----------
   document.title = C.name;
   document.body.insertAdjacentHTML('afterbegin',
-    '<div id="appbg"></div><div id="tbg"></div><div id="scene"></div><div id="landArt" aria-hidden="true"></div><canvas id="fxb"></canvas><canvas id="fxt"></canvas><div id="app">' +
+    '<div id="appbg"></div><div id="tbg"></div><div id="scene"></div><div id="landArt" aria-hidden="true"></div><div id="summerScene" aria-hidden="true"><div></div><div></div></div><canvas id="fxb"></canvas><canvas id="fxt"></canvas><div id="app">' +
     '<div id="top"><img id="logo" alt="" src="' + ART + (C.logo || 'logo-wordgames.svg') + '"><div id="title"></div>' +
       '<div id="sbox"><div class="sc" id="sc0"><span><i class="dt"></i>You</span><b id="s0">0</b></div><div class="sc cp" id="sc1"><span><i class="dt"></i>Computer</span><b id="s1">0</b></div>' +
       '<button id="bagi" aria-label="Unseen tiles"><div class="sc"><span>Bag</span><b id="bagn">0</b></div><img id="bagimg" alt="" src="' + ART + 'bag.svg"></button></div></div>' +
@@ -50,6 +50,7 @@
       '<h4>Sound and movement</h4><label class="ck"><input type="checkbox" id="sSfx"> Sound effects</label>' +
       '<label class="ck"><input type="checkbox" id="sMus"> Background music (when the theme has it)</label>' +
       '<label class="ck"><input type="checkbox" id="sMot"> Moving decorations (particles, centre piece, celebrations)</label>' +
+      '<label>Summer scenery<select id="sSummerScene"><option value="auto">Automatic (local time)</option><option value="day">Day</option><option value="evening">Evening</option><option value="night">Night</option></select></label>' +
       '<label>Landscape artwork intensity <input type="range" id="sLandArt" min="0" max="100"></label>' +
       '<label>Landscape upward fade <input type="range" id="sLandFade" min="10" max="100"></label>' +
       '<label>Ambient speed (% of normal) <input type="range" id="sAmbientSpeed" min="0" max="200"></label>' +
@@ -531,7 +532,33 @@
   }
   function pStr() { const bt = TH.bt; if (!bt) return 1; return S.pstr ? S.pstr / 100 : (bt.pictureStrength == null ? 1 : bt.pictureStrength); }
   function toneBg() { document.body.style.setProperty('--wash', ((1 - pStr()) * .9).toFixed(3)); }   // a soft wash over the background, the same amount the board is toned down
+  let summerKey = '', summerSlot = 0, summerRequest = 0;
+  function summerScene() {
+    const root = $('summerScene'), app = $('app');
+    if (TH.id !== 'summer') { root.style.display = 'none'; summerKey = ''; ++summerRequest; return; }
+    root.style.display = 'block';
+    const landscape = app.classList.contains('landscape'), a = app.getBoundingClientRect(), b = $('bw').getBoundingClientRect();
+    root.style.left = a.left + 'px'; root.style.top = a.top + 'px';
+    root.style.width = (landscape ? Math.max(0,b.left-a.left-4) : a.width) + 'px';
+    root.style.height = a.height + 'px';
+    const hour = new Date().getHours(), override = S.summerScene || 'auto';
+    const scene = override !== 'auto' ? override : hour >= 17 && hour < 20 ? 'evening' : TH.mode === 'dark' ? 'night' : 'day';
+    const key = (landscape ? 'landscape-' : 'portrait-') + scene;
+    root.style.opacity = (S.landArtOpacity ?? 90)/100;
+    if (key === summerKey) return;
+    summerKey = key; const request = ++summerRequest;
+    const url = BASE + 'themes/summer/' + key + '.webp';
+    loadImg(url).then(() => {
+      if (request !== summerRequest || TH.id !== 'summer') return;
+      const next = 1-summerSlot, layers = root.children;
+      layers[next].style.backgroundImage = 'url("' + url + '")';
+      layers[next].style.opacity = '1'; layers[summerSlot].style.opacity = '0'; summerSlot = next;
+    }).catch(() => { if (request === summerRequest) summerKey = ''; });
+  }
+  setInterval(() => { if (TH.id === 'summer') summerScene(); }, 30000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && TH.id === 'summer') summerScene(); });
   function updateLandscapeArt() {
+    summerScene();
     const art = $('landArt'), app = $('app');
     const active = app.classList.contains('landscape') && ['ocean','christmas'].includes(TH.id);
     art.style.display = active ? 'block' : 'none';
@@ -1095,7 +1122,7 @@
     close('menu');
     $('sLayout').value = S.layoutMode || 'auto'; $('sTheme').value = S.theme; $('sMode').value = S.mode; $('sFirst').value = S.first; $('sLevel').value = S.level; $('sZoom').value = S.zoom;
     $('sRare').checked = S.noRare; $('hBal').checked = S.hBal; $('hDup').checked = S.hDup; $('hHard').checked = S.hHard; $('sBagOn').checked = S.showBag; $('sScr').checked = S.scratch; $('sHap').checked = S.hap;
-    $('sLsz').value = S.lsz; $('sPsz').value = S.psz; $('sSym').value = S.sym; $('sSfx').checked = S.sfx; $('sMus').checked = S.music; $('sMot').checked = S.motion; $('sLandArt').value = S.landArtOpacity ?? 90; $('sLandFade').value = S.landArtFade ?? 65; $('sAmbientSpeed').value = S.ambientSpeed ?? 100; $('sAmbientOpacity').value = S.ambientOpacity ?? Math.round((TH.fx.particleOpacity ?? .12)*100); $('vAmbientOpacity').textContent = $('sAmbientOpacity').value + '%'; $('sMotOutside').checked = S.motionOutside !== false;
+    $('sLsz').value = S.lsz; $('sPsz').value = S.psz; $('sSym').value = S.sym; $('sSfx').checked = S.sfx; $('sMus').checked = S.music; $('sMot').checked = S.motion; $('sSummerScene').value = S.summerScene || 'auto'; $('sLandArt').value = S.landArtOpacity ?? 90; $('sLandFade').value = S.landArtFade ?? 65; $('sAmbientSpeed').value = S.ambientSpeed ?? 100; $('sAmbientOpacity').value = S.ambientOpacity ?? Math.round((TH.fx.particleOpacity ?? .12)*100); $('vAmbientOpacity').textContent = $('sAmbientOpacity').value + '%'; $('sMotOutside').checked = S.motionOutside !== false;
     $('sPstr').value = Math.round(pStr() * 100); $('vPstr').textContent = Math.round(pStr() * 100) + '%'; $('lPstr').style.display = TH.bt ? '' : 'none';
     $('sSee').value = S.see; $('vSee').textContent = S.see + '%'; $('lSee').style.display = SC.on ? '' : 'none';
     $('sWl').value = S.wlift; $('vWl').textContent = S.wlift + ' px';
@@ -1113,6 +1140,7 @@
   $('sSfx').onchange = e => { S.sfx = e.target.checked; save(); if (S.sfx) { audio(); playSnd('drop'); } };
   $('sMus').onchange = e => { S.music = e.target.checked; save(); audio(); if (S.music) setTimeout(startMusic, 60); else stopMusic(); };
   $('sMotOutside').onchange = e => { S.motionOutside = e.target.checked; save(); particles(); };
+  $('sSummerScene').onchange = e => { S.summerScene = e.target.value; summerScene(); saveSoon(); };
   $('sLandArt').oninput = e => { S.landArtOpacity = +e.target.value; updateLandscapeArt(); saveSoon(); };
   $('sLandFade').oninput = e => { S.landArtFade = +e.target.value; updateLandscapeArt(); saveSoon(); };
   $('sAmbientSpeed').oninput = e => { S.ambientSpeed = +e.target.value; saveSoon(); };
