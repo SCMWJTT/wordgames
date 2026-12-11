@@ -116,3 +116,11 @@ body.btheme .row button:not(#bPlay){background:color-mix(in srgb,var(--panel) va
 body.btheme #status{background:color-mix(in srgb,var(--panel) 78%,transparent);border-radius:6px;padding:1px 6px}
 #tbg::after{content:"";position:absolute;inset:0;background:var(--panel);opacity:var(--wash,0)}
 body.btheme.dark .row button:not(#bPlay){border:1px solid color-mix(in srgb,var(--text) 22%,transparent)}
+
+/* Shared polished controls: no additional layout footprint. */
+#top,#scrBox{border-color:color-mix(in srgb,var(--accent) 30%,var(--bd));}
+.row button:not(#bPlay),#scPaste,#scClr,#bDir{background:linear-gradient(180deg,color-mix(in srgb,var(--panel) 90%,white),var(--panel) 48%,color-mix(in srgb,var(--panel) 91%,black));border:1px solid color-mix(in srgb,var(--accent) 38%,var(--bd));box-shadow:inset 0 1px 0 #ffffff40,0 2px 3px #0003;}
+#bPlay{background:linear-gradient(#ffe5a0,#e3ae48 55%,#c58a28);color:#30200d;border:1px solid #b78636;box-shadow:inset 0 1px 0 #fff8,0 2px 4px #0003;}
+#bPlay:disabled{opacity:.58;}
+#rackBox:not(.plain){border-left-width:8px;border-right-width:8px;border-image-width:9px 8px 11px;}
+#bw{border-color:color-mix(in srgb,var(--accent) 45%,var(--grid));}
