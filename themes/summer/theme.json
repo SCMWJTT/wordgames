@@ -49,5 +49,6 @@
   "effects": {
     "fullColorPremium": true,
     "quietAmbient": true
-  }
+  },
+  "assets": {}
 }
