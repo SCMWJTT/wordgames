@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "id": "enchantedforest",
+  "name": "Enchanted Forest",
+  "fallback": "classic",
+  "assets": {
+    "tw": "tw.png",
+    "dw": "dw.png",
+    "tl": "tl.png",
+    "dl": "dl.png"
+  },
+  "board": {
+    "image": "board-light.webp",
+    "background": "bg-light.webp",
+    "bgSize": [
+      720,
+      1600
+    ],
+    "bgBoard": [
+      60,
+      133,
+      600
+    ],
+    "grid": 0.5,
+    "centreInPicture": true,
+    "frame": [
+      "#d7b46b",
+      "#80612e"
+    ],
+    "panelAlpha": 0.88,
+    "pictureStrength": 1
+  },
+  "modes": {
+    "light": {
+      "palette": {
+        "page": "#e8e4c8",
+        "panel": "#f5edda",
+        "text": "#292015",
+        "muted": "#655b50",
+        "icon": "#292015",
+        "plain": "#e8e4c8",
+        "grid": "#53634b"
+      },
+      "board": {
+        "image": "board-light.webp",
+        "background": "bg-light.webp",
+        "edge": "#e8e4c8"
+      }
+    },
+    "dark": {
+      "palette": {
+        "page": "#082b25",
+        "panel": "#123e35",
+        "text": "#f8efdf",
+        "muted": "#c5d4d9",
+        "icon": "#f8efdf",
+        "plain": "#082b25",
+        "grid": "#688b75"
+      },
+      "board": {
+        "image": "board-dark.webp",
+        "background": "bg-dark.webp",
+        "edge": "#082b25"
+      }
+    }
+  },
+  "effects": {
+    "fullColorPremium": true,
+    "quietAmbient": true,
+    "particleCount": 10,
+    "particleSpeed": 7,
+    "particleOpacity": 0.32
+  },
+  "sprites": {
+    "particle": "particle.png"
+  },
+  "layout": {
+    "premiumIconScale": 0.82
+  }
+}

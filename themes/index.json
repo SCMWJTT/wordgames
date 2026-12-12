@@ -14,5 +14,13 @@
   {
     "id": "summer",
     "name": "Summer Escape"
+  },
+  {
+    "id": "enchantedforest",
+    "name": "Enchanted Forest"
+  },
+  {
+    "id": "royalharvest",
+    "name": "Autumn Royal Harvest"
   }
 ]

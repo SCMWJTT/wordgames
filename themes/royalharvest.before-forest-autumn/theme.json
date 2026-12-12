@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "id": "royalharvest",
+  "name": "Autumn Royal Harvest (MW-007)",
+  "fallback": "classic",
+  "assets": {
+    "tw": "tw.svg",
+    "dw": "dw.svg",
+    "tl": "tl.svg",
+    "dl": "dl.svg",
+    "rack": "rack.svg"
+  },
+  "board": {
+    "image": "board.webp",
+    "background": "bg.webp",
+    "bgSize": [
+      1080,
+      2400
+    ],
+    "bgBoard": [
+      90,
+      200,
+      900
+    ],
+    "grid": 0.35,
+    "centreInPicture": false,
+    "frame": [
+      "#c79b59",
+      "#a45c29"
+    ],
+    "panelAlpha": 0.94,
+    "edge": "#32190e",
+    "pictureStrength": 1
+  },
+  "effects": {
+    "fullColorPremium": true,
+    "quietAmbient": true,
+    "particleCount": 6,
+    "particleSpeed": 7,
+    "particleOpacity": 0.12
+  },
+  "sprites": {
+    "particle": "particle.png"
+  },
+  "modes": {
+    "light": {
+      "palette": {
+        "page": "#32190e",
+        "panel": "#f2e3c4",
+        "text": "#292015",
+        "muted": "#6d6050",
+        "plain": "#f3e8cf",
+        "grid": "#8c705c",
+        "tw": "#b63846",
+        "dw": "#c66b96",
+        "tl": "#285ca4",
+        "dl": "#54a4d2",
+        "st": "#c66b96",
+        "accent": "#d9b55d",
+        "icon": "#292015",
+        "tileInk": "#292015",
+        "premiumInk": {
+          "tw": "#ffffff",
+          "dw": "#ffffff",
+          "tl": "#ffffff",
+          "dl": "#ffffff",
+          "st": "#ffffff"
+        }
+      }
+    },
+    "dark": {
+      "palette": {
+        "page": "#32190e",
+        "panel": "#32190e",
+        "text": "#f4ead0",
+        "muted": "#c9bda4",
+        "plain": "#f3e8cf",
+        "grid": "#8c705c",
+        "tw": "#b63846",
+        "dw": "#c66b96",
+        "tl": "#285ca4",
+        "dl": "#54a4d2",
+        "st": "#c66b96",
+        "accent": "#d9b55d",
+        "icon": "#f4ead0",
+        "tileInk": "#292015",
+        "premiumInk": {
+          "tw": "#ffffff",
+          "dw": "#ffffff",
+          "tl": "#ffffff",
+          "dl": "#ffffff",
+          "st": "#ffffff"
+        }
+      }
+    }
+  }
+}
